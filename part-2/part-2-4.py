@@ -49,25 +49,27 @@ tools = [{"type": "function", "function": tool_definition}]
 
 def handle_tool_call(message):
     print(f"Tool called with message: {message}")
-    tool_call = message.tool_calls[0]
-    if tool_call.function.name == "get_ticket_price":
-        arguments = json.load(tool_call.function.arguments)
-        price_details = get_ticket_price(arguments.get("destination_city"))
-        response = {
-            "role": "tool",
-            "content": price_details,
-            "tool_call_id": tool_call.id
-        }
+    responses = []
+    for tool_call in message.tool_calls:
+        if tool_call.function.name == "get_ticket_price":
+            arguments = json.loads(tool_call.function.arguments)
+            price_details = get_ticket_price(arguments.get("destination_city"))
+            response = {
+                "role": "tool",
+                "content": price_details,
+                "tool_call_id": tool_call.id
+            }
+            responses.append(response)
 
-        return response
-    return None
+    return responses
+
 
 
 def chat(message, history):
     history = [{"role":h["role"], "content":h["content"]} for h in history]
     messages = [{"role": "system", "content": system_prompt}] + history + [{"role": "user", "content": message}]
     response = gemini.chat.completions.create(model="gemini-3.5-flash-lite", messages=messages, tools=tools)
-    if response.choices[0].finish_reason == "tool_calls":
+    while response.choices[0].finish_reason == "tool_calls":
         message = response.choices[0].message
         response = handle_tool_call(message)
         messages.append(message)
