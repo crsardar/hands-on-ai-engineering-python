@@ -7,7 +7,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
-from llm_http_logger import LlmHttpLogger
+from my_logging_utils.llm_http_logger import LlmHttpLogger
 
 load_dotenv(override=True)
 
