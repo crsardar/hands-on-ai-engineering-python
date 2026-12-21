@@ -21,7 +21,7 @@ else:
     print("OpenAI API Key not set")
 
 
-knowledge_base_path = "knowledge-base/**/*.md"
+knowledge_base_path = "knowledge_base/**/*.md"
 files = glob.glob(knowledge_base_path, recursive=True)
 print(f"Found {len(files)} files in the knowledge base")
 
@@ -40,7 +40,7 @@ token_count = len(tokens)
 print(f"Total tokens for {MODEL}: {token_count:,}")
 
 
-folders = glob.glob("knowledge-base/*")
+folders = glob.glob("knowledge_base/*")
 
 documents = []
 for folder in folders:

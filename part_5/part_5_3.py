@@ -27,7 +27,7 @@ load_dotenv(override=True)
 
 
 
-folders = glob.glob("knowledge-base/*")
+folders = glob.glob("knowledge_base/*")
 
 documents = []
 for folder in folders:

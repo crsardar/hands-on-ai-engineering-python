@@ -16,6 +16,7 @@ dependencies = [
     "litellm>=1.113.4",
     "openai>=3.55.1",
     "plotly>=7.2.0",
+    "pytest>=9.2.0",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
     "scikit-learn>=1.10.0",

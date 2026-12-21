@@ -14,7 +14,7 @@ MODEL = "openai/gpt-6-luna"
 DB_NAME = "preprocessed_db"
 collection_name = "docs"
 embedding_model = "text-embedding-3-large"
-KNOWLEDGE_BASE_PATH = Path("knowledge-base")
+KNOWLEDGE_BASE_PATH = Path("knowledge_base")
 AVERAGE_CHUNK_SIZE = 500
 
 openai = OpenAI()

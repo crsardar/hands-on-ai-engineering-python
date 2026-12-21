@@ -18,14 +18,14 @@ openai = OpenAI()
 
 knowledge = {}
 
-filenames = glob.glob("knowledge-base/employees/*")
+filenames = glob.glob("knowledge_base/employees/*")
 
 for filename in filenames:
     name = Path(filename).stem.split(' ')[-1]
     with open(filename, "r", encoding="utf-8") as f:
         knowledge[name.lower()] = f.read()
 
-filenames = glob.glob("knowledge-base/products/*")
+filenames = glob.glob("knowledge_base/products/*")
 
 for filename in filenames:
     name = Path(filename).stem
