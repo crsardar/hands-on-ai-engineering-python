@@ -7,18 +7,29 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
+from llm_http_logger import LlmHttpLogger
+
 load_dotenv(override=True)
 
 # The existing index names its vector field "embedding" (LangChain default: "content_vector").
 # langchain-azure-ai reads this env var when AzureSearch(...) is constructed.
 os.environ["AZURESEARCH_FIELDS_CONTENT_VECTOR"] = "embedding"
-embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+
+azure_search_open_ai_embeddings_logger = LlmHttpLogger("AzureSearch: text-embedding-3-small")
+open_ai_embeddings = OpenAIEmbeddings(
+    base_url=os.getenv("AZURE_FOUNDRY_EMBEDDING_3_SMALL_BASE_URL"),
+    api_key=os.getenv("AZURE_FOUNDRY_EMBEDDING_3_SMALL_KEY"),
+    model="text-embedding-3-small",
+    http_client=azure_search_open_ai_embeddings_logger.http_client(),
+    http_async_client=azure_search_open_ai_embeddings_logger.http_async_client(),
+    # check_embedding_ctx_length=False
+)
 
 vector_store = AzureSearch(
     azure_search_endpoint=os.environ["AZURE_SEARCH_ENDPOINT"],
     azure_search_key=os.environ["AZURE_SEARCH_KEY"],
     index_name=os.environ["AZURE_SEARCH_INDEX"],
-    embedding_function=embeddings.embed_query,
+    embedding_function=open_ai_embeddings.embed_query
 )
 
 
@@ -53,11 +64,14 @@ prompt = ChatPromptTemplate.from_messages([
     ),
 ])
 
-google_api_key = os.getenv('GOOGLE_API_KEY')
-geminiLLM = ChatOpenAI(
+gemini_chat_open_ai_logger = LlmHttpLogger("ChatOpenAI: gemini-3.5-flash-lite")
+gemini_llm = ChatOpenAI(
     model="gemini-3.5-flash-lite",
-    api_key=google_api_key,
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai/")
+    api_key=os.getenv('GOOGLE_API_KEY'),
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+    http_client=gemini_chat_open_ai_logger.http_client(),
+    http_async_client=gemini_chat_open_ai_logger.http_async_client()
+)
 
 
 def build_access_filter(groups: list[str]) -> str:
@@ -79,7 +93,7 @@ def ask_rag(
     )
 
     cntext = format_docs(retrieved_documents)
-    chain = prompt | geminiLLM | StrOutputParser()
+    chain = prompt | gemini_llm | StrOutputParser()
     return chain.invoke(
         {
             "context": cntext,
