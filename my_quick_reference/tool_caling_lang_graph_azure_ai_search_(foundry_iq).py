@@ -1,3 +1,7 @@
+
+
+# Quick Reference: Tool Calling, LangGraph, Azure AI Search(Foundry IQ).
+
 import os
 
 from langchain_azure_ai.vectorstores import AzureSearch
@@ -11,6 +15,8 @@ from langgraph.graph import MessagesState, StateGraph, START
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from dotenv import load_dotenv
+
+from my_logging_utils.llm_http_logger import LlmHttpLogger
 
 load_dotenv(override=True)
 
@@ -98,12 +104,19 @@ def percentage_change(old_value: float, new_value: float) -> str:
     return f"{(new_value - old_value) / old_value * 100:.2f}%"
 
 
+gemini_chat_open_ai_logger = LlmHttpLogger("ChatOpenAI: gemini-3.5-flash-lite")
 # ChatOpenAI (OpenAI-compatible endpoint) cannot be used here: Gemini 3.x models require the
 # "thought signature" of each function call to be sent back, and langchain-openai drops it
 # (Google returns HTTP 400 "Function call is missing a thought_signature").
 chat_google_generative_ai = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
     google_api_key=os.getenv('GOOGLE_API_KEY'),
+    # ChatGoogleGenerativeAI has no http_client parameter; it passes client_args to its httpx clients.
+    # The same client_args go to the async client too, so these sync hooks work for invoke/stream only.
+    client_args={"event_hooks": {
+        "request": [gemini_chat_open_ai_logger.print_request],
+        "response": [gemini_chat_open_ai_logger.print_response],
+    }},
 )
 
 tools = [search_company_documents, percentage_change]
